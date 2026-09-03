@@ -15,7 +15,7 @@ allowed-tools: Bash
 
 # KIE Generate
 
-Submit jobs to any KIE model. Wraps the `kie` CLI (`kie-media-cli`, alias `velsvisual`). Covers generic image/video/audio generation with live registry and cost estimation.
+Submit jobs to any KIE model. Wraps the `kie` CLI (`kie-media-cli`). Covers generic image/video/audio generation with live registry and cost estimation.
 
 ## Step 0 — Bootstrap
 
@@ -25,7 +25,6 @@ Before any other command:
    ```bash
    npm i -g kie-media-cli
    # or local: npm install -g ./kie-media-cli
-   # legacy alias still works: velsvisual
    ```
 2. If `kie credits` fails with `401` / `Not authenticated`, ask for `KIE_API_KEY`:
    ```bash
@@ -99,13 +98,13 @@ Models are live — never invent IDs. Source of truth is `kie models --json` (li
    kie run veo3_fast --prompt "cat waving" --image ./cat.png --wait --download ./out --json
    kie run suno --prompt "song about autumn" --set customMode=true --set style="indie rock" --set title="Autumn" --wait --download ./out --json
    ```
-   Tunables: `--timeout 10m` (default 600s), `--interval 5s` (understands `10m`/`30s` like Higgsfield), `--wait --download ./out` downloads immediately (URLs expire ~24h).
+   Tunables: `--timeout 10m` (default 600s), `--interval 5s` (understands `10m`/`30s`), `--wait --download ./out` downloads immediately (URLs expire ~24h).
 
 5. **Deliver.** Send primary result URL plus one-line summary (model, credits/$, duration if video). Do not surface internal job IDs unless user asks.
 
 To inspect or rerun later, `kie generate list --json` (local history) and `kie status <taskId> --json` / `kie wait <taskId> --json` work for retrospection.
 
-For Higgsfield compatibility, `kie` also supports `kie model list --video --json`, `kie generate create <model> --prompt ... --wait`, `kie generate cost <model> --prompt ...`, `kie workflow list` — see `kie --help`.
+For hierarchical syntax, `kie` also supports `kie model list --video --json`, `kie generate create <model> --prompt ... --wait`, `kie generate cost <model> --prompt ...`, `kie workflow list` — see `kie --help`.
 
 ## Media flags (KIE)
 

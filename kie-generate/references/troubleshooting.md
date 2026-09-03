@@ -49,8 +49,8 @@ kie cost google/nano-banana --prompt "cat" --json
 
 ### Schema cache
 
-Live schema cached 24h at `~/.velsvisual/schema-cache.json`. Force refresh: `kie run ... --refresh-schema` or `kie schema <model> --refresh`.
+Live schema cached 24h at `~/.kie-media/schema-cache.json`. Force refresh: `kie run ... --refresh-schema` or `kie schema <model> --refresh`.
 
 ### History
 
-Local history at `~/.velsvisual/history.json`. List: `kie generate list --json`.
+Local history at `~/.kie-media/history.json`. List: `kie generate list --json`.

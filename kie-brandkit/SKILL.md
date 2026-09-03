@@ -25,7 +25,7 @@ Build coherent identity via `kie` CLI + local deterministic tooling. Adapted fro
 3. If `kie` is missing, install it (ask permission):
 
    ```bash
-   npm i -g kie-media-cli   # provides `kie` and `velsvisual` alias
+   npm i -g kie-media-cli   # provides `kie` CLI
    ```
 
 4. If `kie credits` fails with 401, ask user for `KIE_API_KEY` (`kie config --set-key` or `export KIE_API_KEY=...`) and retry.
