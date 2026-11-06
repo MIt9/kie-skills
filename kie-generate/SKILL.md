@@ -86,7 +86,7 @@ Models are live — never invent IDs. Source of truth is `kie models --json` (li
    kie models --refresh --json              # update live registry (once per session)
    kie models --search <task> --json        # search by id/description (synonyms: edit=image-to-image)
    kie schema <model> --json                # exact input fields, enums, defaults
-   kie cost <model> --prompt "..." --json   # estimate credits/$ without spending
+   kie cost <model> --prompt "..." --set resolution=720p --set duration=5 --json   # same --set params as the real run; pricing.total = full price
    ```
    `--search` understands synonyms and ignores case/hyphens: `edit` finds `nano-banana-edit`, `gpt-image-2-image-to-image`, `remix`; `tts`/`озвучка` finds TTS models.
 
@@ -134,11 +134,12 @@ For machine-readable, always add `--json`. With `--wait --json` you get final jo
 
 Before each real `kie run` (not `--dry-run`), do:
 
-1. `kie cost <model> --prompt ... --image ... --json` → credits + $ (live pricing, `~` means approximate by description).
-2. `kie credits --json` → balance.
-3. Tell user: model, key params, estimated cost in credits and $, remaining balance and % spent.
-4. Ask confirmation if estimate >$1 or >10% balance.
-5. For dry validation, use `kie run <model> --prompt ... --dry-run --json` (no credits spent).
+1. `kie cost <model> --prompt ... --image ... --set resolution=... --set duration=... --json` → credits + $ (live pricing, `~` means approximate by description). Pass the **same** `--set` params you will give to `kie run`: price depends on resolution/quality and on video input, and without them `kie cost` may return another variant (e.g. 4K instead of 720p).
+2. Read the amount to charge: if `pricing.total` is present (per-second pricing, video) use it; otherwise use `pricing.credits`/`pricing.usd`. The headline `credits / per second` line is a rate, not the total.
+3. `kie credits --json` → balance.
+4. Tell user: model, key params (resolution, duration), estimated cost in credits and $, remaining balance and % spent.
+5. Ask confirmation if estimate >$1 or >10% balance.
+6. For dry validation, use `kie run <model> --prompt ... --dry-run --json` (no credits spent).
 
 See `references/troubleshooting.md` for error codes (401 key, 402 credits, 422 validation, 429 rate limit, 451 image fetch, 455 maintenance, 501 generation failed).
 

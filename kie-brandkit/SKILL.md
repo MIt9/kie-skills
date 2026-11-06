@@ -90,7 +90,7 @@ Local image paths via `--image` or any `--set` file field are auto-uploaded. Kee
 ## KIE generation notes
 
 - Logo/vector: prompt KIE image model for vector-like output (e.g. `google/nano-banana` with "flat vector logo, minimal, 2 colors, white background, no text" and export as SVG/PNG later via local script).
-- Cost: before each real `kie run`, use `kie cost <model> --prompt ... --json` and confirm if >$1 or >10% balance.
+- Cost: before each real `kie run`, use `kie cost <model> --prompt ... --set <same params as run> --json` (price depends on resolution; use `pricing.total` when present) and confirm if >$1 or >10% balance.
 - Use `--dry-run` to validate input without spending.
 - Pricing: `kie pricing --search <model> --json`.
 

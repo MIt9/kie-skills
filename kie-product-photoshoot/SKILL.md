@@ -36,7 +36,7 @@ Before any other command:
 3. Ask at most 4 short questions before submitting. Use labeled options, never open-ended.
 4. Skip questions whose answer is obvious from context (uploaded image, prior turn).
 5. Polling is silent. Wait until URLs ready, then deliver.
-6. Cost awareness: `kie cost <model> --prompt ... --json` before real run if >$1 or >10% balance.
+6. Cost awareness: `kie cost <model> --prompt ... --set <same params as run> --json` before real run if >$1 or >10% balance.
 
 ## Modes (same as Higgsfield)
 
@@ -67,7 +67,7 @@ Backend does **not** assemble prompt — you write it. Use strong product photog
    - Add `--set aspect_ratio`, `--set output_format=png` as needed.
 
 5. **Validate:** `kie schema <model> --json` → check required, then `kie run <model> --prompt "..." --image ... --dry-run --json`.
-6. **Estimate cost:** `kie cost <model> --prompt "..." --json` + `kie credits --json` → tell user, ask confirmation if >$1 or >10% balance.
+6. **Estimate cost:** `kie cost <model> --prompt "..." --set <same params as run> --json` + `kie credits --json` → tell user, ask confirmation if >$1 or >10% balance.
 7. **Generate:**
    ```bash
    kie run google/nano-banana --prompt "studio product photo of matte black bottle, neutral bg, soft shadow" --image ./product.png --wait --download ./out --json
