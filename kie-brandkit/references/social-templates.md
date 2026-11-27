@@ -51,13 +51,13 @@ The prompt must state:
 Never compose this flattened module with local Python/Pillow or runtime package installation. The controlled GPT Image 2 render is the deliverable; use the deterministic poster/banner module when exact editable typography is required.
 
 ```bash
-higgsfield generate create gpt_image_2 \
+kie run <edit-model> \
   --image "$BRANDKIT_WORKDIR/logo/approved-logo-2048.png" \
   --image "$BRANDKIT_WORKDIR/reviews/approved-typography.png" \
   --prompt "<exact social graphic prompt>" \
-  --aspect_ratio 3:4 \
-  --resolution 4k \
-  --wait --json
+  --set aspect_ratio=3:4 \
+  --set resolution=2k \
+  --wait --download ./out --json
 ```
 
 Omit the typography reference for a no-text graphic and use only live-schema ratio/resolution values. GPT Image 2 does not currently expose `4:5`; for an exact 4:5 feed post, compose with a centered 4:5 safe area, generate at `3:4`, download the result, then crop only the vertical excess:

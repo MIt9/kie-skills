@@ -4,7 +4,7 @@ name: kie-brandkit
 description: |
   Create and extend visual brand systems via KIE API (kie.ai) and local tooling: palettes, SVG logo marks, typography, mockups, social graphics, packaging, signage, merchandise, posters. Preserves official assets, persists approvals locally. Use when: "create a brand kit", "make visual identity", "design logo and brandbook", "apply logo to assets", "make packaging/signage", or "extend branding". Chain with kie-generate for image production. NOT for unbranded generation (use kie-generate), product photography (use kie-product-photoshoot), or Figma/PSD delivery.
 argument-hint: "[brand brief or existing assets] [requested deliverables]"
-allowed-tools: Bash
+allowed-tools: Read, Bash
 ---
 
 # KIE Brandkit (Lite)
@@ -13,7 +13,7 @@ Build coherent identity via `kie` CLI + local deterministic tooling. Adapted fro
 
 ## Bootstrap
 
-1. Resolve `SKILL_ROOT` and create durable project dir:
+1. Resolve `SKILL_ROOT` (the directory containing this `SKILL.md`) and create durable project dir:
 
    ```bash
    BRANDKIT_WORKDIR="${PWD}/brandkit"
@@ -29,12 +29,10 @@ Build coherent identity via `kie` CLI + local deterministic tooling. Adapted fro
    ```
 
 4. If `kie credits` fails with 401, ask user for `KIE_API_KEY` (`kie config --set-key` or `export KIE_API_KEY=...`) and retry.
-5. Inspect live model contracts before paid generation:
+5. Check model freshness once per day: if `./scripts/sync-models.sh` exists, run it; otherwise if `~/.kie-media/models-cache.json` is missing or not from today, run `kie models --refresh --json >/dev/null`. Use `kie recommend image --json` (and `kie models --search vector --json` for logos) to pick current models, then inspect live contracts:
 
    ```bash
-   kie schema google/nano-banana --json
-   kie schema google/imagen4 --json
-   # for logo/vector-like: use nano-banana with vector prompt
+   kie schema <selected-model> --json
    ```
 
 ## CLI mapping (KIE)
@@ -84,16 +82,16 @@ Local image paths via `--image` or any `--set` file field are auto-uploaded. Kee
    - Brandbook/deck → logo + palette + typography
 6. **Build missing foundation.** Read `references/brandkit-design-brain.md`, `references/concept-boards.md`, then `references/palette.md` / `references/logo.md` / `references/typography.md` as needed.
 7. **Continue original request** as soon as required slots approved. Never ask scope again.
-8. **Load only requested production module:** `references/mockups.md`, `references/social-templates.md`, `references/posters-banners.md`, `references/packaging.md`, `references/signage.md`, `references/merchandise.md`, `references/presentation-deck.md`, `references/brandbook.md`.
+8. **Load only requested production module:** `references/mockups.md`, `references/social-templates.md`, `references/packaging.md`, `references/signage.md`, `references/merchandise.md`, `references/presentation-deck.md`, `references/brandbook.md`.
 9. **QA and approval.** Read `references/qa-and-iteration.md`. Repair only failing output. Save downstream only after explicit approval with foundation deps.
 
 ## KIE generation notes
 
-- Logo/vector: prompt KIE image model for vector-like output (e.g. `google/nano-banana` with "flat vector logo, minimal, 2 colors, white background, no text" and export as SVG/PNG later via local script).
+- Logo/vector: pick a current image/vector model via `kie recommend image --json` or `kie models --search vector --json`, prompt for vector-like output ("flat vector logo, minimal, 2 colors, white background, no text"), and export as SVG/PNG later via local script.
 - Cost: before each real `kie run`, use `kie cost <model> --prompt ... --set <same params as run> --json` (price depends on resolution; use `pricing.total` when present) and confirm if >$1 or >10% balance.
 - Use `--dry-run` to validate input without spending.
 - Pricing: `kie pricing --search <model> --json`.
 
 ## References
 
-- `references/prerequisites.md`, `references/intake.md`, `references/asset-analysis.md`, `references/brand-lock.md`, `references/handoff.md`, `references/palette.md`, `references/logo.md`, `references/typography.md`, `references/mockups.md`, `references/social-templates.md`, `references/posters-banners.md`, `references/packaging.md`, `references/signage.md`, `references/merchandise.md`, `references/presentation-deck.md`, `references/brandbook.md`, `references/qa-and-iteration.md` — copied from higgsfield-brandkit and adapted for KIE.
+- `references/prerequisites.md`, `references/intake.md`, `references/asset-analysis.md`, `references/brand-lock.md`, `references/handoff.md`, `references/palette.md`, `references/logo.md`, `references/typography.md`, `references/mockups.md`, `references/social-templates.md`, `references/packaging.md`, `references/signage.md`, `references/merchandise.md`, `references/presentation-deck.md`, `references/brandbook.md`, `references/qa-and-iteration.md` — adapted for KIE.

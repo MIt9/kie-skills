@@ -3,7 +3,7 @@
 Production skills adapted for [KIE API](https://kie.ai) via [`kie-media-cli`](../kie-media-cli) (`kie` CLI). Three skills covering image, video, and audio workflows on KIE models.
 
 ```
-kie-generate            → generic image/video/audio via KIE (nano-banana, seedance, suno, elevenlabs)
+kie-generate            → generic image/video/audio via KIE (dynamic via `kie recommend`)
 kie-brandkit            → brand systems (palette, logo, typography, mockups, social, packaging) — lite port
 kie-product-photoshoot  → product hero/lifestyle/carousel via KIE image models
 ```
@@ -34,39 +34,44 @@ kie models --refresh --json | jq .count
 | Skill | Purpose | KIE CLI command |
 |---|---|---|
 | `kie-generate` | Generic image/video/audio generation, image-to-video, edit, upscale, TTS, music | `kie run <model> --prompt "..." --wait --download ./out --json` |
-| `kie-brandkit` | Create/extend brand kit, logo, palette, brandbook, mockups | `kie run google/nano-banana`, `brandkit.py` state |
-| `kie-product-photoshoot` | Studio/lifestyle/hero/carousel product visuals | `kie run google/nano-banana` / `imagen4` with direct prompts |
+| `kie-brandkit` | Create/extend brand kit, logo, palette, brandbook, mockups | `kie recommend image`, `kie run <model>`, `brandkit.py` state |
+| `kie-product-photoshoot` | Studio/lifestyle/hero/carousel product visuals | `kie recommend image`, `kie run <model>` with direct prompts |
 
 ## Usage Examples
 
 ```bash
-# generate
+# discover current recommended models
+kie recommend image --json
 kie models --category video --json
-kie run google/nano-banana --prompt "cat in spacesuit" --wait --download ./out --json
-kie cost google/nano-banana --prompt "cat" --json
+
+# generate (use model ID from `kie recommend`)
+kie run <image-model> --prompt "cat in spacesuit" --wait --download ./out --json
+kie cost <image-model> --prompt "cat" --json
 
 # brandkit
 # -> see kie-brandkit/SKILL.md workflow (state → intake → Brand Lock → palette/logo)
 
 # product photoshoot
-kie run google/nano-banana --prompt "studio product photo of black bottle, neutral bg" --image ./bottle.png --wait --download ./out --json
+kie run <image-model> --prompt "studio product photo of black bottle, neutral bg" --image ./bottle.png --wait --download ./out --json
 ```
 
 ## Version
 
 - `VERSION` file is source of truth (0.1.0).
 - Each `SKILL.md` frontmatter `version:` must match.
-- `kie-media-cli` version is independent (0.3.0).
+- `kie-media-cli` version is independent (`>=0.3.1`).
 
 ## Tests
 
-Smoke test via CLI:
+Validate skill metadata, reference links, and CLI smoke checks:
 
 ```bash
-kie models --search nano --json | jq
-kie schema google/nano-banana --json | jq .fields[0]
-kie run google/nano-banana --prompt "test" --dry-run --json
-kie cost google/nano-banana --prompt "test" --json
+./scripts/validate-skills.sh
+./scripts/sync-models.sh         # refresh model-catalog.md if not synced today
+kie models --search image --json | jq
+kie schema <model> --json | jq .fields[0]
+kie run <model> --prompt "test" --dry-run --json
+kie cost <model> --prompt "test" --json
 ```
 
 ## Related

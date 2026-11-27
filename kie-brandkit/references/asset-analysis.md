@@ -4,7 +4,7 @@ Analyze supplied assets before concepting or generation. The goal is a usable vi
 
 ## 1. Inventory and assign roles
 
-Inspect every attachment and local path supplied in the conversation. If the user asks to reuse prior Higgsfield uploads, run `higgsfield upload list --json`. Build an inventory with:
+Inspect every attachment and local path supplied in the conversation. If the user asks to reuse prior KIE generations, run `kie generate list --json`. Build an inventory with:
 
 ```text
 id | filename/source | format | dimensions/pages | likely role | authority

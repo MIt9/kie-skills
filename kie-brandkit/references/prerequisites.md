@@ -7,7 +7,7 @@ Brandkit runs in the user's local Claude Code, Codex, or compatible agent enviro
 | Stage | Required tools |
 |---|---|
 | State and HTML generation | Python 3 |
-| Higgsfield generations | `higgsfield` CLI, authenticated workspace |
+| KIE generations | `kie` CLI (`kie-media-cli`), `KIE_API_KEY` |
 | HTML screenshots | Node.js, `npx`, Playwright Chromium |
 | Exact 4:5 crop from a 3:4 social render | ImageMagick (`magick` or `convert`) |
 | SVG logo export | `rsvg-convert`, ImageMagick (`magick` or `convert`) |
@@ -20,7 +20,7 @@ FFmpeg and ffprobe are not used. Brandkit does not produce motion, audio, or vid
 ## Check
 
 ```bash
-for tool in python3 higgsfield node npx rsvg-convert magick convert soffice pdftoppm pdfimages pdffonts fc-cache fc-match; do
+for tool in python3 kie node npx rsvg-convert magick convert soffice pdftoppm pdfimages pdffonts fc-cache fc-match; do
   command -v "$tool" >/dev/null 2>&1 && printf '%-14s ok\n' "$tool" || printf '%-14s missing\n' "$tool"
 done
 ```
@@ -37,7 +37,7 @@ brew install --cask libreoffice
 npx --yes playwright@1.62.1 install chromium
 ```
 
-The npm-installed Higgsfield CLI already implies Node.js is available. Playwright is needed only for PNG screenshots of editable HTML review boards. PptxGenJS or `python-pptx` is optional and used only when the user requests a custom deck rather than the canonical Brandbook.
+The npm-installed `kie` CLI already implies Node.js is available. Playwright is needed only for PNG screenshots of editable HTML review boards. PptxGenJS or `python-pptx` is optional and used only when the user requests a custom deck rather than the canonical Brandbook.
 
 ## Ubuntu/Debian
 
@@ -51,33 +51,33 @@ npx --yes playwright@1.62.1 install --with-deps chromium
 
 When `sudo` or package installation is unavailable, continue only with stages whose dependencies already exist. State clearly which export or review format cannot be produced.
 
-## Higgsfield setup
+## KIE setup
 
 ```bash
-higgsfield version
-higgsfield account status
-higgsfield workspace status
+kie --version
+kie credits
 ```
 
 If the CLI is missing, ask permission before installing:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/higgsfield-ai/cli/main/install.sh | sh
+npm i -g kie-media-cli
 ```
 
-Authentication requires an interactive user login:
+Authentication requires `KIE_API_KEY`:
 
 ```bash
-higgsfield auth login
+kie config --set-key <your_key>
+# or export KIE_API_KEY=<your_key>
 ```
 
-Never ask the user to paste an access token into chat.
+Never invent a key or print it back in chat.
 
 ## Network requirements
 
 The workflow may access:
 
-- Higgsfield API and result CDN
+- KIE API (`kie.ai`) and upload/result CDN
 - Google Fonts CSS/font files when `google:<family>` is selected
 - The fixed canonical Brandbook PPTX template
 - User-supplied public brand URLs

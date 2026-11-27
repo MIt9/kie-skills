@@ -2,15 +2,15 @@
 version: 0.1.0
 name: kie-generate
 description: |
-  Generate images/videos/audio via KIE API (kie.ai) through kie CLI (kie-media-cli). Defaults:
-  google/nano-banana for image, bytedance/seedance-2 for video, suno for music, elevenlabs for TTS.
+  Generate images/videos/audio via KIE API (kie.ai) through kie CLI (kie-media-cli).
+  Selects current models dynamically via `kie recommend` and `kie models --search` (never hardcoded).
   Use when: "generate an image", "make a video", "animate this photo", "image-to-video",
   "edit image", "upscale", "make music", "text-to-speech", "create audio", "text-to-image".
   Supports generic generation and cost-aware workflows. Chain with kie-brandkit for brand systems.
-  NOT for: brandbooks (use kie-brandkit), product photoshoots (use kie-product-photoshoot),
-  3D meshes (use kie-3d if available). For Higgsfield models, use higgsfield-generate.
+  NOT for: brandbooks (use kie-brandkit), product photoshoots (use kie-product-photoshoot).
+  For Higgsfield models, use higgsfield-generate.
 argument-hint: "[prompt] [--model <name>] [--image <path-or-url>]"
-allowed-tools: Bash
+allowed-tools: Read, Bash
 ---
 
 # KIE Generate
@@ -37,7 +37,7 @@ Before any other command:
 
 ## UX Rules
 
-1. Be concise. No raw IDs, no JSON dumps in chat. Print media URL for generated assets.
+1. Be concise. No raw IDs, no JSON dumps in chat. Print local file path (from `--download`) and media URL for generated assets.
 2. No internal jargon. Don't narrate "calling kie cost", "polling job".
 3. Detect user's language from first message and reply in it. Technical args (`--prompt`, `--aspect_ratio`) stay English.
 4. Don't batch-ask. Pick sane default model and ask one thing at a time only if genuinely missing.
@@ -45,58 +45,52 @@ Before any other command:
 6. Always use `--json` for machine-readable output (`taskId`, `state`, `urls`, `tracks`).
 7. Cost awareness: before real `run` (not `--dry-run`), estimate via `kie cost` and ask confirmation if >$1 or >10% balance — see Cost section.
 
-## Discovery guardrail
+## Discovery guardrail (daily freshness)
 
-When looking for a KIE feature/model, do not rely only on memory or `--help`. First run unfiltered model list, then inspect likely IDs. If user says model exists but search returns no results, trust signal and verify with full list.
+Before picking a model, ensure the catalog is fresh for today (`date +%Y-%m-%d`):
+
+1. If working inside the `kie-skills` repo (`./scripts/sync-models.sh` exists), run `./scripts/sync-models.sh` (no-op if already synced today).
+2. Otherwise, check `~/.kie-media/models-cache.json`: if missing or not modified today, run `kie models --refresh --json >/dev/null`.
+3. Pick the current model for the task via `kie recommend image|video|audio --json` or `kie models --search <kw> --json`. Never hardcode or guess model IDs — always select from live `kie recommend` / `kie models` output unless the user specifies an exact model.
 
 Models are live — never invent IDs. Source of truth is `kie models --json` (live registry from `docs.kie.ai/llms.txt`). Workflows are patterns over models, discover with `kie workflow list`.
 
 ## Workflow — generic generation
 
-1. **Pick a model.** Start with core defaults unless brief clearly needs specialist:
-
-   - **google/nano-banana** → default image (fast, cheap, text-to-image, edits via `google/nano-banana-edit`)
-   - **bytedance/seedance-2** → default video (serious motion, cinematic, image-to-video, 4–15s)
-   - **suno** → default music (customMode, style/title required)
-   - **elevenlabs/text-to-speech-turbo-2-5** → default TTS
+1. **Pick a model dynamically.** Run `kie recommend <category> --json` (tiers: `balanced`, `quality`, `budget`) or `kie models --search <task> --json`:
 
    **Image:**
+   - General text-to-image → `kie recommend image --json` (`balanced` for fast/cost-effective, `quality` for high-fidelity).
+   - Editing / inpaint / remix → `kie models --search edit --json` (or `edit` option in `kie recommend image --json`).
+   - Upscale → `kie models --search upscale --json`.
    - Complete brand identity/logo/palette/brandbook → use `kie-brandkit` instead.
    - Product lifestyle/hero/banner → use `kie-product-photoshoot` instead.
-   - Cinematic still → seedance image or nano-banana with cinematic prompt.
-   - Editing / inpaint / remix → `google/nano-banana-edit` or `flux-kontext`.
-   - Fast cheap iteration → `google/nano-banana`.
-   - Upscale → `topaz/image-upscale`.
-   - **Default for everything else → google/nano-banana.** For high-fidelity, try `google/imagen4`.
 
    **Video:**
-   - All-purpose serious video (multi-shot, motion-heavy, image-to-video) → `bytedance/seedance-2` / `seedance-2-fast`.
-   - Cheap clean shot → `veo3_fast` / `runway`.
-   - Single image animation → `veo3_fast --image ./first.png`.
+   - Text-to-video / multi-shot / image-to-video → `kie recommend video --json` (`balanced` for all-purpose, `quality` for hero shots, `budget` for quick drafts).
 
    **Audio:**
-   - Default music → `suno` (requires `--prompt`, optional `--set customMode=true --set style --set title`).
-   - TTS → `elevenlabs/text-to-speech-turbo-2-5` with `--prompt "text"`.
-   - Sound effects → `suno` or dedicated audio model if listed.
+   - Music → `kie recommend audio --json` (music family; `customMode=true` usually requires `style` + `title`).
+   - TTS / dialogue → `kie recommend audio --json` or `kie models --search tts --json`.
+   - Speech-to-text / transcription → `kie models --search transcribe --json`.
 
-   For actual model ID to pass to `kie run`, run `kie models --json | jq` and `kie recommend image|video|audio --json`. See `references/model-catalog.md`.
+   See `references/model-catalog.md` for the latest daily snapshot.
 
 2. **Discovery before generation (mandatory).**
    ```bash
-   kie models --refresh --json              # update live registry (once per session)
-   kie models --search <task> --json        # search by id/description (synonyms: edit=image-to-image)
-   kie schema <model> --json                # exact input fields, enums, defaults
+   kie recommend <image|video|audio> --json   # pick current model by tier
+   kie models --search <task> --json          # search by capability/synonym (edit=image-to-image, tts, upscale)
+   kie schema <model> --json                  # exact input fields, enums, defaults
    kie cost <model> --prompt "..." --set resolution=720p --set duration=5 --json   # same --set params as the real run; pricing.total = full price
    ```
-   `--search` understands synonyms and ignores case/hyphens: `edit` finds `nano-banana-edit`, `gpt-image-2-image-to-image`, `remix`; `tts`/`озвучка` finds TTS models.
 
-3. **Validate quickly.** If unsure of params, run `kie schema <model> --json` once and pass only needed. Schema defines `prompt_field`, `image_field`, required fields, enums, defaults. Server returns 422 for invalid values — cheaper to validate first.
+3. **Validate quickly.** Always run `kie schema <model> --json` once and pass only needed fields. Schema defines `prompt_field`, `image_field`, required fields, enums, defaults. Server returns 422 for invalid values — cheaper to validate first.
 
 4. **Submit and wait in one shot.**
    ```bash
-   kie run google/nano-banana --prompt "neon city at dusk" --wait --download ./out --json
-   kie run veo3_fast --prompt "cat waving" --image ./cat.png --wait --download ./out --json
-   kie run suno --prompt "song about autumn" --set customMode=true --set style="indie rock" --set title="Autumn" --wait --download ./out --json
+   kie run <image-model> --prompt "neon city at dusk" --wait --download ./out --json
+   kie run <video-model> --prompt "cat waving" --image ./cat.png --wait --download ./out --json
+   kie run <music-model> --prompt "song about autumn" --set customMode=true --set style="indie rock" --set title="Autumn" --wait --download ./out --json
    ```
    Tunables: `--timeout 10m` (default 600s), `--interval 5s` (understands `10m`/`30s`), `--wait --download ./out` downloads immediately (URLs expire ~24h).
 
@@ -123,9 +117,9 @@ Each `--image` accepts local path (auto-uploaded via `https://kieai.redpandaai.c
 Flags pass through to model schema. Use `kie schema <model> --json` to discover.
 
 ```bash
-kie run google/nano-banana --prompt "neon city" --set aspect_ratio=16:9 --set resolution=2k --wait --json
-kie run google/nano-banana-edit --prompt "change background to forest" --image ./photo.png --wait --json
-kie run elevenlabs/text-to-speech-turbo-2-5 --prompt "Hello world" --wait --json
+kie run <image-model> --prompt "neon city" --set aspect_ratio=16:9 --set resolution=2k --wait --download ./out --json
+kie run <edit-model> --prompt "change background to forest" --image ./photo.png --wait --download ./out --json
+kie run <tts-model> --prompt "Hello world" --wait --download ./out --json
 ```
 
 For machine-readable, always add `--json`. With `--wait --json` you get final job object; without `--wait` you get `taskId` for `kie status`/`kie wait`.
@@ -149,7 +143,7 @@ Load on demand:
 
 - `references/model-catalog.md` — picking right KIE model
 - `references/media-inputs.md` — media flag details, auto-upload
-- `references Workflows` — `references/workflows.md` — image-to-video, edit, upscale, TTS patterns
+- `references/workflows.md` — image-to-video, edit, upscale, TTS patterns
 - `references/prompt-engineering.md` — prompt tips
 - `references/troubleshooting.md` — errors, 422 fixes, stale models
 - `references/cost.md` — pricing, credits, cost examples

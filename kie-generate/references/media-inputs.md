@@ -5,10 +5,10 @@
 Every `--image` and any `--set` file field accepts local path **or** remote URL. CLI auto-uploads local files via `https://kieai.redpandaai.co/api/file-stream-upload` and replaces path with returned `downloadUrl`.
 
 ```bash
-kie run google/nano-banana-edit --prompt "change bg" --image ./photo.png --wait --json
-kie run veo3_fast --prompt "animate" --image ./first.png --wait --json
-kie run google/nano-banana --prompt "cat" --set image_url=./cat.png --wait --json  # also auto-uploaded
-kie run google/nano-banana --prompt "cat" --image https://example.com/cat.png --wait --json
+kie run <edit-model> --prompt "change bg" --image ./photo.png --wait --json
+kie run <video-model> --prompt "animate" --image ./first.png --wait --json
+kie run <image-model> --prompt "cat" --set image_url=./cat.png --wait --json  # also auto-uploaded
+kie run <image-model> --prompt "cat" --image https://example.com/cat.png --wait --json
 ```
 
 Type auto-detected from extension: image (`png`, `jpg`, `webp`), video (`mp4`, `mov`), audio (`mp3`, `wav`).
@@ -23,15 +23,14 @@ Type auto-detected from extension: image (`png`, `jpg`, `webp`), video (`mp4`, `
 For array image fields (e.g. `image_urls`, `reference_image_urls`), either repeat `--image` or pass via `--set`:
 
 ```bash
-kie run google/nano-banana-edit --prompt "blend" --image ./a.png --image ./b.png --wait
-kie run bytedance/seedance-2 --prompt "video" --set first_frame_url=./a.png --wait
+kie run <edit-model> --prompt "blend" --image ./a.png --image ./b.png --wait
+kie run <video-model> --prompt "video" --set first_frame_url=./a.png --wait
 ```
 
 ## Validation
 
 ```bash
-kie schema google/nano-banana --json | jq .fields
-kie schema veo3_fast --json | jq .fields
+kie schema <model> --json | jq .fields
 ```
 
 Check `image_field` presence: if `null`, model doesn't accept `--image` — use `--set <field>=<path>` with exact field name from schema.

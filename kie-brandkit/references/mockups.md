@@ -36,7 +36,7 @@ Prefer believable materials, restrained lighting, purposeful negative space, spe
 
 Use **Seedream** as the primary mockup generator. Soul models are forbidden. GPT Image 2 is allowed only as the conditional text/detail application stage below.
 
-Before generation, run `higgsfield model get seedream_v5_pro --json`. If that id is absent, inspect `higgsfield model list --image --json` and use the highest/newest Seedream tier it returns. Follow the live schema; request the highest supported resolution/quality tier and use the same Seedream model for every mockup in the set.
+Before generation, pick a current image/mockup model via `kie recommend image --json` (or `kie models --search <family> --json`) and run `kie schema <model> --json`. Follow the live schema; request the highest supported resolution/quality tier and use the same model for every mockup in the set.
 
 ## Ask for aspect ratio
 
@@ -98,12 +98,12 @@ Use `--wait --json` and retain the final job ID and result URL. Do not download 
 Typical one-stage call:
 
 ```bash
-higgsfield generate create seedream_v5_pro \
+kie run <image-model> \
   --image "$BRANDKIT_WORKDIR/logo/approved-logo-2048.png" \
-  --prompt "<complete Seedream prompt contract>" \
-  --aspect_ratio 3:4 \
-  --resolution 2k \
-  --wait --json
+  --prompt "<complete mockup prompt contract>" \
+  --set aspect_ratio=3:4 \
+  --set resolution=2k \
+  --wait --download ./out --json
 ```
 
 Replace ratio and resolution only with values confirmed by the live schema.
@@ -119,13 +119,13 @@ If the final mockup contains any readable text—wordmark, brand name, tagline, 
 5. Keep the ratio identical to the user-approved ratio.
 
 ```bash
-higgsfield generate create gpt_image_2 \
-  --image "<seedream-job-id>" \
+kie run <edit-model> \
+  --image "./out/<base-scene>.png" \
   --image "$BRANDKIT_WORKDIR/logo/approved-logo-2048.png" \
   --prompt "<exact controlled text/detail application prompt>" \
-  --aspect_ratio 3:4 \
-  --resolution 4k \
-  --wait --json
+  --set aspect_ratio=3:4 \
+  --set resolution=2k \
+  --wait --download ./out --json
 ```
 
 Use GPT Image 2 only for this controlled second stage. If there is no readable text, keep the one-call Seedream route.

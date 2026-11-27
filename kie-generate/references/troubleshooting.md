@@ -43,8 +43,8 @@ Model marked `[stale]` in `kie models --json` → removed from live catalog. Fin
 Always validate with `--dry-run` before spending credits:
 
 ```bash
-kie run google/nano-banana --prompt "cat" --dry-run --json
-kie cost google/nano-banana --prompt "cat" --json
+kie run <model> --prompt "cat" --dry-run --json
+kie cost <model> --prompt "cat" --json
 ```
 
 ### Schema cache
